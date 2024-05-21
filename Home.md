@@ -1,4 +1,4 @@
-Main doc is in [readme](/aleris/typeid-kotlin)
+Most of the documentation guide is in [readme](/aleris/typeid-kotlin).
 
-Other info:
+Some other info:
 - [Using with Spring](/aleris/typeid-kotlin/wiki/Using-kotlin-TypeId-type‐safe-ids-with-Spring)
