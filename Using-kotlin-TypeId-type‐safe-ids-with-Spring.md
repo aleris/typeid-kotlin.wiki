@@ -65,6 +65,7 @@ class DataModuleConfiguration : AbstractJdbcConfiguration() {
 
 ```
 
+
 ## Using with Spring MVC for REST services
 
 To enable typed parameters on the rest controller interfaces,
@@ -102,6 +103,65 @@ class FormattersConfigurer : WebMvcConfigurer {
       } else {
         throw IllegalArgumentException("Unsupported targetType: $targetType")
       }
+    }
+  }
+}
+
+```
+
+Then use it like:
+
+```kotlin
+import org.springframework.web.bind.annotation.RequestHeader
+
+// ...
+@RequestHeader("X-User-Id") userId: UserId,
+```
+
+
+## Spring Jackson Configuration
+
+To enable body ids to json conversions, add the `TypeId.jacksonModule()`, example configuration:
+
+```kotlin
+import com.fasterxml.jackson.annotation.JsonIgnore
+import com.fasterxml.jackson.annotation.JsonInclude
+import com.fasterxml.jackson.databind.MapperFeature
+import com.fasterxml.jackson.databind.ObjectMapper
+import com.fasterxml.jackson.databind.PropertyNamingStrategies
+import com.fasterxml.jackson.databind.SerializationFeature
+import earth.adi.typeid.TypeId
+import java.time.Instant
+import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer
+import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Configuration
+import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder
+
+@Configuration
+class JsonConfiguration {
+  @Bean
+  fun jsonCustomizer(): Jackson2ObjectMapperBuilderCustomizer {
+    return Jackson2ObjectMapperBuilderCustomizer { builder: Jackson2ObjectMapperBuilder ->
+      configureMapperBuilder(builder)
+    }
+  }
+
+  @Bean
+  fun apiObjectMapper(): ObjectMapper {
+    return configureMapperBuilder(Jackson2ObjectMapperBuilder()).build()
+  }
+
+  companion object {
+    private fun configureMapperBuilder(
+        builder: Jackson2ObjectMapperBuilder
+    ): Jackson2ObjectMapperBuilder {
+      return builder
+          .modulesToInstall(TypeId.jacksonModule())
+          .featuresToEnable(MapperFeature.ACCEPT_CASE_INSENSITIVE_PROPERTIES)
+          .featuresToEnable(MapperFeature.ACCEPT_CASE_INSENSITIVE_ENUMS)
+          .featuresToDisable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
+          .serializationInclusion(JsonInclude.Include.NON_NULL)
+          .indentOutput(true)
     }
   }
 }
